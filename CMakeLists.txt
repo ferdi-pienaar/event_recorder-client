@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 project(event_generator
     VERSION 1.0
-    LANGUAGES CXX)
+    LANGUAGES C CXX)
 
 # Set C++ standard
 set(CMAKE_CXX_STANDARD 17)
@@ -18,6 +18,12 @@ add_executable(event_generator
     producer.cpp
     consumer.cpp
     message.cpp
+    third_party/linenoise/linenoise.c
+)
+
+target_include_directories(event_generator
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/third_party/linenoise
 )
 
 target_link_libraries(event_generator

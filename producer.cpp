@@ -34,7 +34,7 @@ void Producer::produce_event()
     {
         try
         {
-            // msg will freed by the consumer.
+            // msg will be freed by the consumer.
             sent = send(new Message(event));
         }
         catch (const std::bad_alloc &e)
@@ -47,7 +47,7 @@ void Producer::produce_event()
 }
 
 // todo: timeout or repeat counter after which we fail, but note that this function
-// owns the msg, so that a simple abort would be a resource leak.
+// owns the msg, so that a simple abort (return without enqueing the msg) would be a resource leak.
 bool Producer::send(Message *msg)
 {
     // std::cout << "TX " << msg->id << std::endl;

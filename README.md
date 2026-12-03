@@ -4,7 +4,7 @@ This project is an example client of these libraries:
 - [seq_buf_pool](https://github.com/ferdi-pienaar/seq_buf_pool)
 - [strqueue](https://github.com/ferdi-pienaar/strqueue)
 
-The producer thread creates an event and writes the begin-time of event-processing to an entry in an event_recorder Table. The producer then sends a reference to the event in a message that's received by the consumer thread. The consumer thread updates the event in the event_recorder Table with the end-time of the event processing.
+The producer thread gets a reference to an event from the event_recorder Table, and writes the begin-time of event-processing in it. The producer then sends the reference to the event in a message that's received by the consumer thread. The consumer thread updates the event with the end-time of the event processing.
 
 The operator can display the recorded events, showing the varying delays between the beginning and end of event-handling.
 
@@ -54,3 +54,7 @@ To use libraries installed in non-standard location, configure like this:
 ```sh
 cmake -S . -B build -DCMAKE_PREFIX_PATH=<install/path>
 ```
+# Third-party software
+This project uses [linenoise](https://github.com/antirez/linenoise) for command line completion and history. The full SHA of the version used is a473823d74b93eab2ba83480df16ed37617493f2.
+
+The unchanged source files and license file are in third_pary/linenoise.

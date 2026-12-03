@@ -16,7 +16,7 @@ using namespace Event_record;
 int main(int argc, char *argv[])
 {
     Table<Event> ttable(Table_init_config().size(20).enable(), dump_event_cb, dump_table_state_cb);
-    Table_manager table_mgr({{"time", ttable}}, operator_out_cb);
+    Table_manager table_mgr({{"time", ttable}}, operator_result_cb, operator_out_cb);
 
     // Start producer and consumer tasks that communicate via msg_queue.
     EventMsgQueue msg_queue;

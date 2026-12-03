@@ -9,9 +9,15 @@
 #include <iostream>
 #include <regex>
 
+std::vector<const char *> Operator::m_commands = {"dump", "state", "enable", "disable", "oneshot", "rollover", "clear", "size"};
+
 // Note: this fn never returns.
 void Operator::run() const
 {
+    linenoiseSetCompletionCallback(completion);
+    linenoiseSetHintsCallback(hints);
+    linenoiseHistorySetMaxLen(8192);
+
     while (true)
     {
         if (handle_command() == false)
@@ -27,26 +33,35 @@ void Operator::run() const
 //                   "si .* 10": set all tables to size 10.
 // You may use only the initial letters of each command, but must write at least "si" to
 // distinguish "size" from "state", and "di" to distinguish "disable" from "dump".
-// Reading cin into a string and then parsing that may be clumsy, but it means I don't have to flush
-// cin after each command.
+// If you hit tab, the first word is completed, based on the letters already entered.
 bool Operator::handle_command() const
 {
-    std::cout << "handle_command: dump, state, enable, disable, oneshot, rollover, clear, size"
-              << std::endl;
+    char *input = linenoise("> ");
+    if (input == nullptr)
+    {
+        exit(0);
+    }
 
-    std::string input;
-    std::getline(std::cin, input);
+    // input is what operator entered, after completions.
     std::istringstream line(input);
-
     std::string cmd;
     std::string match_string; // Apply action to the tables whose names match this substring.
     line >> cmd >> match_string;
     std::regex r(match_string);
 
-    // Lambda returns true if match_string is a regular expression that matches the table's name.
+    // Lambda returns true if the table's name matches the regular expression in r.
     auto matcher = [&](const std::string &table_name) { return regex_search(table_name, r); };
 
-    return handle_command(cmd, line, matcher);
+    bool result = handle_command(cmd, line, matcher);
+
+    if (result)
+    {
+        // If the command was accepted, save to history.
+        linenoiseHistoryAdd(input);
+    }
+
+    linenoiseFree(input);
+    return result;
 }
 
 bool Operator::handle_command(const std::string &cmd, std::istringstream &line,
@@ -88,4 +103,31 @@ bool Operator::handle_command(const std::string &cmd, std::istringstream &line,
     }
     std::cout << "unknown command: " << cmd << std::endl;
     return false;
+}
+
+// Registered with linenoise to complete line when operator presses tab key.
+void Operator::completion(const char *buf, linenoiseCompletions *lc)
+{
+    // Compare buf to commands to complete them.
+    // If buf is longer than any command, suggest no completion.
+    for (const auto& cmd : m_commands)
+    {
+        // If buf matches a command, add that command to possible completions.
+        if (strncmp(buf, cmd, strlen(buf)) == 0)
+        {
+            linenoiseAddCompletion(lc, cmd);
+        }
+    }
+}
+
+// Registered with linenoise to provide hint.
+char *Operator::hints(const char *buf, int *color, int *bold)
+{
+    if (strcmp(buf, "size") == 0)
+    {
+        *color = 34; // blue
+        return (char *)" <table regex, e.g. .* for all>";
+    }
+
+    return nullptr;
 }

@@ -5,7 +5,7 @@
 #include <array>
 #include <chrono>
 
-// Event two timestamps, the begin and end of event processing.
+// Event has two timestamps, the begin and end of event processing.
 struct Event
 {
     // Set begin and invalidate end.
