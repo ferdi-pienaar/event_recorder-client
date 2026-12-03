@@ -9,7 +9,6 @@
 #include "queue.h"
 #include "record_table.h"
 #include "record_table_manager.h"
-#include <iostream>
 
 using namespace Event_record;
 

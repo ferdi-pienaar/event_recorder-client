@@ -16,7 +16,7 @@ void Operator::run() const
 {
     linenoiseSetCompletionCallback(completion);
     linenoiseSetHintsCallback(hints);
-    linenoiseHistorySetMaxLen(8192);
+    linenoiseHistorySetMaxLen(64);
 
     while (true)
     {
@@ -54,12 +54,7 @@ bool Operator::handle_command() const
 
     bool result = handle_command(cmd, line, matcher);
 
-    if (result)
-    {
-        // If the command was accepted, save to history.
-        linenoiseHistoryAdd(input);
-    }
-
+    linenoiseHistoryAdd(input);
     linenoiseFree(input);
     return result;
 }
@@ -123,10 +118,17 @@ void Operator::completion(const char *buf, linenoiseCompletions *lc)
 // Registered with linenoise to provide hint.
 char *Operator::hints(const char *buf, int *color, int *bold)
 {
-    if (strcmp(buf, "size") == 0)
+    if (strcmp(buf, "size ") == 0)
     {
-        *color = 34; // blue
-        return (char *)" <table regex, e.g. .* for all>";
+        //*bold = 1; // bold
+        //*bold = 2; // very faint
+        *bold = 3; // italic
+        //*bold = 4; // underline
+        //*bold = 5; // toggle bright/faint
+        //*bold = 7; // reverse bg and text
+
+        *color = 35; // magenta
+        return (char *)" <table regex, e.g. .* for all> <number of entries>";
     }
 
     return nullptr;
