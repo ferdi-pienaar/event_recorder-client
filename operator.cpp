@@ -9,7 +9,15 @@
 #include <iostream>
 #include <regex>
 
-std::vector<const char *> Operator::m_commands = {"dump", "state", "enable", "disable", "oneshot", "rollover", "clear", "size"};
+std::map<std::string, std::string> Operator::m_commands = {
+    {"dump", " <table regex>, or enter to display all tables"},
+    {"state", " <table regex>, or enter to display state of all tables"},
+    {"enable", " <table regex>, or enter to enable all tables"},
+    {"disable", " <table regex>, or enter to disable all tables"},
+    {"oneshot", " <table regex>, or enter to set all tables to oneshot mode"},
+    {"rollover", " <table regex>, or enter to set all tables to rollover mode"},
+    {"clear", " <table regex>, or enter to clear all tables"},
+    {"size", " <table regex, e.g. .* for all> <number of entries>"}};
 
 // Note: this fn never returns.
 void Operator::run() const
@@ -107,29 +115,27 @@ void Operator::completion(const char *buf, linenoiseCompletions *lc)
     // If buf is longer than any command, suggest no completion.
     for (const auto& cmd : m_commands)
     {
-        // If buf matches a command, add that command to possible completions.
-        if (strncmp(buf, cmd, strlen(buf)) == 0)
+        // If letters in buf match a command so far, add that command to possible completions.
+        if (strncmp(buf, cmd.first.c_str(), strlen(buf)) == 0)
         {
-            linenoiseAddCompletion(lc, cmd);
+            linenoiseAddCompletion(lc, cmd.first.c_str());
         }
     }
 }
 
 // Registered with linenoise to provide hint.
+//  bold: 1 bold, 2 faint, 3 italic, 4 underline, 5 toggle bright/faint, 7 reverse bg and text
 char *Operator::hints(const char *buf, int *color, int *bold)
 {
-    if (strcmp(buf, "size ") == 0)
+    for (const auto& cmd : m_commands)
     {
-        //*bold = 1; // bold
-        //*bold = 2; // very faint
-        *bold = 3; // italic
-        //*bold = 4; // underline
-        //*bold = 5; // toggle bright/faint
-        //*bold = 7; // reverse bg and text
-
-        *color = 35; // magenta
-        return (char *)" <table regex, e.g. .* for all> <number of entries>";
+        // If buf exactly matches a command, display its hint.
+        if (strcmp(buf, cmd.first.c_str()) == 0)
+        {
+            *bold = 3; // italic
+            *color = 35; // magenta
+            return (char *)cmd.second.c_str();
+        }
     }
-
     return nullptr;
 }

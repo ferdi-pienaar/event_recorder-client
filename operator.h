@@ -4,7 +4,7 @@
 #include <functional>
 #include <sstream>
 #include <string>
-#include <vector>
+#include <map>
 #include "linenoise.h"
 
 namespace Event_record
@@ -26,5 +26,5 @@ private:
     static char *hints(const char *buf, int *color, int *bold);
 
     const Event_record::Table_manager_interface &m_mgr;
-    static std::vector<const char *> m_commands; // The supported commands.
+    static std::map<std::string, std::string> m_commands; // The supported commands, with their hints.
 };
