@@ -25,6 +25,13 @@ void dump_event_cb(const Event &event)
     }
 }
 
+void dump_fail_cb(const FailRecord &entry)
+{
+    std::cout << "pool: available " << entry.pool.available << ", free " << entry.pool.free << std::endl;
+    std::cout << "queue 0: num_items " << entry.queue_num_items[0] << std::endl;
+    std::cout << "queue 1: num_items " << entry.queue_num_items[1] << std::endl;
+}
+
 void dump_table_state_cb(const Table_op_itf &t)
 {
     std::cout << std::boolalpha;

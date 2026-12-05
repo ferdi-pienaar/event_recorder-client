@@ -4,9 +4,11 @@ This project is an example client of these libraries:
 - [seq_buf_pool](https://github.com/ferdi-pienaar/seq_buf_pool)
 - [strqueue](https://github.com/ferdi-pienaar/strqueue)
 
-The producer thread gets a reference to an event from the event_recorder Table, and writes the begin-time of event-processing in it. The producer then sends the reference to the event in a message that's received by the consumer thread. The consumer thread updates the event with the end-time of the event processing.
+The producer thread gets a reference to an event from the event_recorder Table corresponding to the consumer that will handle the event, and writes the begin-time of event-processing in it. The producer then sends the reference to the event in a message that's received by one of the consumer threads. The consumer thread updates the event with the end-time of the event processing.
 
-The operator can display the recorded events, showing the varying delays between the beginning and end of event-handling.
+The operator can display the recorded events in each table, showing the varying delays between the beginning and end of event-handling. This illustrates a typical use of the event tables: record timestamps corresponding to the beginning and end of event handling so the duration of event handling can be assessed.
+
+Because there are 2 consumers that can handle events at different rates, fragmentation of the buffer pool can cause allocation to fail. If this happens, the producer creates a failure event record that captures the state of the queues and the message buffer pool at that time. This illustrates another typical use of the event tables: capturing the state of the system when a significant event happens. (To avoid cluttering the diagram, this third event table isn't illustrated below.)
 
 The following diagram shows the three used libraries, in their namespaces Event_record, SeqBufPool, and StreamQueue.
 
@@ -20,8 +22,11 @@ config:
 
 classDiagram
 
+    CompositionRoot *--> Producer
+    CompositionRoot *--> "2" Consumer
+    CompositionRoot *--> Operator
     Table *--> Event
-    Producer --> EventMsgQueue : sends Messages to
+    Producer --> "2" EventMsgQueue : sends Messages to
     Consumer --> EventMsgQueue : receives Messages from
     EventMsgQueue --> Message : carries reference to
     Producer --> Event : writes to
