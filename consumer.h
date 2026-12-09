@@ -3,7 +3,6 @@
 #pragma once
 
 #include "queue.h"
-#include <array>
 #include <thread>
 
 namespace Event_record
@@ -14,20 +13,14 @@ template <typename ENTRY> class Table_event_itf;
 class Consumer
 {
 public:
-    Consumer(std::array<EventMsgQueue, 2> &q, unsigned rx_int1, unsigned rx_int2)
-        : m_queue(q)
-    {
-        m_rx_interval[0] = rx_int1;
-        m_rx_interval[1] = rx_int2;
-    }
-
+    Consumer(EventMsgQueue &q, unsigned rx_int) : m_queue(q), m_rx_interval(rx_int) {}
     void start();
 
 private:
-    void thread_entry(unsigned id);
-    void receive(unsigned id);
+    void thread_entry();
+    void receive();
 
-    std::array<EventMsgQueue, 2> &m_queue;
-    std::array<std::thread, 2> m_thread;
-    std::array<unsigned, 2> m_rx_interval;
+    EventMsgQueue &m_queue;
+    std::thread m_thread;
+    unsigned m_rx_interval;
 };

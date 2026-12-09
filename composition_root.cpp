@@ -64,8 +64,10 @@ int main(int argc, char *argv[])
     std::array<EventMsgQueue, 2> msg_queue;
     Producer tx({&ttable0, &ttable1}, ftable, msg_queue, msg_pool, tx_interval, realloc_delay, resend_delay);
     tx.start();
-    Consumer rx(msg_queue, rx_interval1, rx_interval2);
-    rx.start();
+    Consumer rx1(msg_queue[0], rx_interval1);
+    rx1.start();
+    Consumer rx2(msg_queue[1], rx_interval2);
+    rx2.start();
 
     Operator oper(table_mgr);
     oper.run();
